@@ -102,44 +102,22 @@ const res = await axios.get(
 
 const updateWorkReport = async (attendanceId, workReport) => {
 
-  try {
+  const token = localStorage.getItem("token");
 
-    const token = localStorage.getItem("token");
-
-    await axios.put(
-      `https://sia-backend-khcp.onrender.com/attendance-work/${attendanceId}`,
-      null,
-      {
-        params: {
-          work_report: workReport
-        },
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
+  await axios.put(
+    `https://sia-backend-khcp.onrender.com/attendance-work/${attendanceId}`,
+    null,
+    {
+      params: {
+        work_report: workReport
+      },
+      headers: {
+        Authorization: `Bearer ${token}`
       }
-    );
+    }
+  );
 
-    // Update current screen
-    setRecords((prev) =>
-      prev.map((record) =>
-        record.id === attendanceId
-          ? { ...record, work_report: workReport }
-          : record
-      )
-    );
-
-    alert("Work report saved");
-
-  } catch (err) {
-
-    console.log(
-      "WORK REPORT ERROR:",
-      err.response?.data || err
-    );
-
-    alert("Failed to save work report");
-
-  }
+  alert("Work report saved");
 };
 
 
