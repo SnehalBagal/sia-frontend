@@ -3,6 +3,23 @@ import axios from "axios";
 import Sidebar from "../components/Sidebar";
 
 export default function Attendance() {
+const formatDateTime = (dateTime) => {
+  if (!dateTime) return "-";
+
+  const date = new Date(dateTime);
+
+  if (isNaN(date.getTime())) return "-";
+
+  return date.toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true
+  });
+};  
 
   const role = localStorage.getItem("role");
   const [filterName, setFilterName] = useState("");
@@ -358,9 +375,9 @@ const deleteSelected = async () => {
               </td>
               <td>{record.username}</td>
 
-              <td>{record.login_time}</td>
+              <td>{formatDateTime(record.login_time)}</td>
 
-              <td>{record.logout_time}</td>
+              <td>{formatDateTime(record.logout_time)}</td>
 
               <td>{record.total_hours}</td>
 
