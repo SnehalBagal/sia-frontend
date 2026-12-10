@@ -94,7 +94,31 @@ const res = await axios.get(
   }
 };
 
-  const markLogout = async () => {
+  
+const markLogout = async () => {
+  try {
+    const username = localStorage.getItem("username");
+    const token = localStorage.getItem("token");
+
+    await axios.put(
+      `https://sia-backend-khcp.onrender.com/logout-time/${username}`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    alert("Logout time saved");
+    fetchAttendance();
+
+  } catch (err) {
+    console.log("LOGOUT ERROR:", err.response?.data || err);
+    alert("Logout failed");
+  }
+};
+
 
   try {
 
