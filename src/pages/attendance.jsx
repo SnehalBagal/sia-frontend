@@ -120,26 +120,6 @@ const markLogout = async () => {
 };
 
 
-  try {
-
-    const username = localStorage.getItem("username");
-
-    await axios.put(
-      `https://sia-backend-khcp.onrender.com/logout-time/${username}`
-    );
-
-    alert("Logout time saved");
-
-    fetchAttendance();
-
-  } catch (err) {
-
-    console.log(err);
-
-    alert("Logout failed");
-
-  }
-};
 
 const updateWorkReport = async (attendanceId, workReport) => {
 
