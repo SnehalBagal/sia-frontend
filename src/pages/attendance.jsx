@@ -66,33 +66,38 @@ const res = await axios.get(
     }
   };
 
-  const markLogin = async () => {
-
+  
+const markLogin = async () => {
   try {
-
     const username = localStorage.getItem("username");
+    const token = localStorage.getItem("token");
 
-    console.log("USERNAME =", username);
-
-    const url =
-      "https://sia-backend-khcp.onrender.com/login-time/" +
-      username;
-
-    console.log(url);
-
-    await axios.post(url);
+    await axios.post(
+      `https://sia-backend-khcp.onrender.com/login-time/${username}`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
 
     alert("Login time saved");
-
-    fetchAttendance();
+    await fetchAttendance();
 
   } catch (err) {
+    console.log(
+      "LOGIN ERROR:",
+      err.response?.data || err
+    );
 
-    console.log(err);
-
-    alert("Login failed");
+    alert(
+      err.response?.data?.detail ||
+      "Login failed"
+    );
   }
 };
+  
 
   
 const markLogout = async () => {
