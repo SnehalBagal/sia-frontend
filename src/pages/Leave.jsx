@@ -1,6 +1,9 @@
+
 import { useEffect, useState } from "react";
 import axios from "axios";
 import Sidebar from "../components/Sidebar";
+
+const API_URL = "https://sia-backend-khcp.onrender.com";
 
 export default function Leave() {
   const [leaves, setLeaves] = useState([]);
@@ -14,15 +17,21 @@ export default function Leave() {
 
   const username = localStorage.getItem("username");
   const role = localStorage.getItem("role");
+  const isAdmin = role?.toLowerCase() === "admin";
 
   useEffect(() => {
     fetchLeaves();
   }, []);
 
+  const getHeaders = () => ({
+    Authorization: `Bearer ${localStorage.getItem("token")}`
+  });
+
   const fetchLeaves = async () => {
     try {
       const res = await axios.get(
-        "https://sia-backend-khcp.onrender.com/leaves/" + username
+        `${API_URL}/leaves/${encodeURIComponent(username)}`,
+        { headers: getHeaders() }
       );
 
       setLeaves(Array.isArray(res.data) ? res.data : []);
@@ -34,14 +43,15 @@ export default function Leave() {
   const applyLeave = async () => {
     try {
       await axios.post(
-        "https://sia-backend-khcp.onrender.com/apply-leave",
+        `${API_URL}/apply-leave`,
         {
-          username: username,
+          username,
           leave_type: formData.leave_type,
           start_date: formData.start_date,
           end_date: formData.end_date,
           reason: formData.reason
-        }
+        },
+        { headers: getHeaders() }
       );
 
       alert("Leave applied successfully");
@@ -56,19 +66,16 @@ export default function Leave() {
       fetchLeaves();
     } catch (err) {
       console.log("LEAVE APPLY ERROR:", err.response?.data || err);
-      alert("Error applying leave");
+      alert(err.response?.data?.detail || "Error applying leave");
     }
   };
 
   const updateStatus = async (leaveId, status) => {
     try {
       await axios.put(
-        "https://sia-backend-khcp.onrender.com/leave/" +
-          leaveId +
-          "/status",
-        {
-          status: status
-        }
+        `${API_URL}/leave/${leaveId}/status`,
+        { status },
+        { headers: getHeaders() }
       );
 
       alert("Leave " + status);
@@ -76,6 +83,36 @@ export default function Leave() {
     } catch (err) {
       console.log("LEAVE STATUS ERROR:", err.response?.data || err);
       alert("Error updating leave");
+    }
+  };
+
+  // Admin-only leave deletion
+  const deleteLeave = async (leaveId, employeeName) => {
+    if (!isAdmin) {
+      alert("Only admin can delete leave records");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete the leave record of ${employeeName}?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await axios.delete(
+        `${API_URL}/leave/${leaveId}`,
+        { headers: getHeaders() }
+      );
+
+      setLeaves((previous) =>
+        previous.filter((leave) => leave.id !== leaveId)
+      );
+
+      alert("Leave record deleted successfully");
+    } catch (err) {
+      console.log("LEAVE DELETE ERROR:", err.response?.data || err);
+      alert(err.response?.data?.detail || "Error deleting leave record");
     }
   };
 
@@ -167,7 +204,7 @@ export default function Leave() {
               <th>Reason</th>
               <th>Status</th>
               <th>Applied At</th>
-              {role?.toLowerCase() === "admin" && <th>Action</th>}
+              {isAdmin && <th>Action</th>}
             </tr>
           </thead>
 
@@ -182,26 +219,45 @@ export default function Leave() {
                 <td>{leave.status}</td>
                 <td>{leave.applied_at}</td>
 
-                {role?.toLowerCase() === "admin" && (
+                {isAdmin && (
                   <td>
-                    {leave.status === "Pending" ? (
+                    {leave.status === "Pending" && (
                       <>
                         <button
-                          onClick={() => updateStatus(leave.id, "Approved")}
+                          onClick={() =>
+                            updateStatus(leave.id, "Approved")
+                          }
                         >
                           Approve
                         </button>
 
                         <button
-                          onClick={() => updateStatus(leave.id, "Rejected")}
-                          style={{ marginLeft: "10px" }}
+                          onClick={() =>
+                            updateStatus(leave.id, "Rejected")
+                          }
+                          style={{ marginLeft: "8px" }}
                         >
                           Reject
                         </button>
                       </>
-                    ) : (
-                      leave.status
                     )}
+
+                    <button
+                      onClick={() =>
+                        deleteLeave(leave.id, leave.username)
+                      }
+                      style={{
+                        marginLeft: "8px",
+                        background: "#dc3545",
+                        color: "white",
+                        border: "none",
+                        padding: "5px 10px",
+                        borderRadius: "4px",
+                        cursor: "pointer"
+                      }}
+                    >
+                      Delete
+                    </button>
                   </td>
                 )}
               </tr>
