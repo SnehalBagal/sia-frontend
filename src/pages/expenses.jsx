@@ -48,6 +48,20 @@ export default function Expenses() {
     fetchExpenses();
   }, []);
 
+
+  // Calculate total of currently filtered expenses
+  const totalExpenseAmount = filteredExpenses.reduce(
+    (total, item) => total + (Number(item.amount) || 0),
+    0
+  );
+
+  const formatAmount = (value) =>
+    value.toLocaleString("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 2
+    });
+
   const fetchExpenses = async () => {
 
     try {
@@ -338,7 +352,7 @@ export default function Expenses() {
                 <th>Action</th>
                 )}
 
-                <th>Delete</th>
+                {role === "admin" && <th>Delete</th>}
 
             </tr>
 
@@ -386,22 +400,21 @@ export default function Expenses() {
                     </td>
                     )}
 
-                <td>
-
-                  <button
-                  onClick={()=>deleteExpense(item.id)}
-                  style={{
-                    border:"none",
-                    background:"transparent",
-                    cursor:"pointer",
-                    fontSize:"20px"
-                  }}>
-
-                    🗑️
-
-                  </button>
-
-                </td>
+                {role === "admin" && (
+                  <td>
+                    <button
+                      onClick={() => deleteExpense(item.id)}
+                      style={{
+                        border: "none",
+                        background: "transparent",
+                        cursor: "pointer",
+                        fontSize: "20px"
+                      }}
+                    >
+                      🗑️
+                    </button>
+                  </td>
+                )}
 
               </tr>
 
@@ -410,6 +423,55 @@ export default function Expenses() {
           </tbody>
 
         </table>
+        {/* EXPENSE TOTAL SUMMARY */}
+        <div
+          style={{
+            marginTop: "20px",
+            padding: "20px",
+            background: "#f3f4f6",
+            border: "1px solid #ccc",
+            borderRadius: "8px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap"
+          }}
+        >
+          <div>
+            <h3 style={{ margin: "0 0 8px 0" }}>
+              Expense Summary
+            </h3>
+
+            <p style={{ margin: 0 }}>
+              Employee: {
+                role === "admin"
+                  ? selectedEmployee === "All"
+                    ? "All Employees"
+                    : selectedEmployee
+                  : username
+              }
+            </p>
+
+            <p style={{ margin: "5px 0 0 0" }}>
+              Month: {selectedMonth || "All Months"}
+            </p>
+
+            <p style={{ margin: "5px 0 0 0" }}>
+              Total Records: {filteredExpenses.length}
+            </p>
+          </div>
+
+          <div style={{ textAlign: "right" }}>
+            <h2 style={{ margin: 0, color: "#166534" }}>
+              Total Expenses
+            </h2>
+
+            <h1 style={{ margin: "8px 0 0 0", color: "#166534" }}>
+              {formatAmount(totalExpenseAmount)}
+            </h1>
+          </div>
+        </div>
+
 
       </div>
 
