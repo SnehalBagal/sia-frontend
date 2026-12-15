@@ -9,33 +9,14 @@ export default function Sidebar() {
 
   const [notificationCount, setNotificationCount] = useState(0);
 
-  const logout = async () => {
-    const token = localStorage.getItem("token");
-    const username = localStorage.getItem("username");
+  // Sidebar logout: end SIA session only.
+  // Do NOT record attendance logout here.
+  const logout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("username");
+    localStorage.removeItem("role");
 
-    try {
-      if (token && username) {
-        await axios.put(
-          `https://sia-backend-khcp.onrender.com/logout-time/${encodeURIComponent(username)}`,
-          {},
-          {
-            headers: {
-              Authorization: `Bearer ${token}`
-            }
-          }
-        );
-      }
-
-      // Clear login only after attendance logout succeeds
-      localStorage.removeItem("token");
-      localStorage.removeItem("username");
-      localStorage.removeItem("role");
-
-      window.location.href = "/";
-    } catch (err) {
-      console.error("Attendance logout failed:", err);
-      alert("Unable to record logout time. Please try again.");
-    }
+    window.location.href = "/";
   };
 
   useEffect(() => {
@@ -82,7 +63,6 @@ export default function Sidebar() {
         zIndex: 1000
       }}
     >
-      {/* Sidebar Header */}
       <div style={{ flexShrink: 0 }}>
         <h2>SIA</h2>
 
@@ -93,7 +73,6 @@ export default function Sidebar() {
         <hr />
       </div>
 
-      {/* Scrollable Menu */}
       <div
         style={{
           display: "flex",
@@ -176,7 +155,6 @@ export default function Sidebar() {
           Project Handover
         </Link>
 
-        {/* Files placed immediately above Logout */}
         <Link
           to="/files"
           style={{
@@ -189,7 +167,6 @@ export default function Sidebar() {
         </Link>
       </div>
 
-      {/* Logout stays at the bottom */}
       <div
         style={{
           flexShrink: 0,
