@@ -4,7 +4,6 @@ import API from "../api";
 import { useState } from "react";
 
 export default function Login() {
-
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -12,15 +11,12 @@ export default function Login() {
   const navigate = useNavigate();
 
   const login = async () => {
-
     if (!username.trim() || !password) {
       alert("Please enter username and password");
       return;
     }
 
     try {
-
-      // Step 1: Authenticate user
       const res = await API.post("/login", {
         username: username.trim(),
         password
@@ -31,7 +27,6 @@ export default function Login() {
         return;
       }
 
-      // Step 2: Save authentication information
       const token = res.data.access_token;
       const loggedInUser = res.data.user;
       const role = res.data.role;
@@ -42,41 +37,12 @@ export default function Login() {
 
       console.log("LOGIN SUCCESS:", loggedInUser);
 
-      // Step 3: Record attendance login time
-      try {
+      // Attendance is automatically recorded by the backend /login endpoint.
+      // Do not call /login-time here again.
 
-        const attendanceResponse = await API.post(
-          `/login-time/${encodeURIComponent(loggedInUser)}`,
-          {},
-          {
-            headers: {
-              Authorization: `Bearer ${token}`
-            }
-          }
-        );
-
-        console.log(
-          "ATTENDANCE LOGIN RESPONSE:",
-          attendanceResponse.data
-        );
-
-      } catch (timeError) {
-
-        console.error(
-          "ATTENDANCE LOGIN ERROR:",
-          timeError.response?.data || timeError
-        );
-
-        alert(
-          "Login successful, but attendance login time could not be recorded. Please contact admin."
-        );
-      }
-
-      // Step 4: Navigate to dashboard
       navigate("/dashboard");
 
     } catch (err) {
-
       console.error("LOGIN ERROR:", err.response?.data || err);
 
       localStorage.removeItem("token");
@@ -95,9 +61,7 @@ export default function Login() {
   };
 
   return (
-
     <div style={{ padding: "40px" }}>
-
       <h1>SIA Login</h1>
 
       <input
@@ -115,7 +79,6 @@ export default function Login() {
           gap: "5px"
         }}
       >
-
         <input
           type={showPassword ? "text" : "password"}
           placeholder="Password"
@@ -138,7 +101,6 @@ export default function Login() {
         >
           {showPassword ? "🙈" : "👁️"}
         </button>
-
       </div>
 
       <br />
@@ -146,7 +108,6 @@ export default function Login() {
       <button onClick={login}>
         Login
       </button>
-
     </div>
   );
 }
